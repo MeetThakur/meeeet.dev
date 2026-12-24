@@ -2,7 +2,6 @@ export const resumeData = {
   name: "Meet Thakur",
   role: "Software Developer",
   location: "Bengaluru, India",
-  phone: "9760060211",
   email: "meet11india@gmail.com",
   website: "https://meeeet.dev",
   linkedin: "https://linkedin.com/in/MeetThakur",
@@ -17,7 +16,7 @@ export const resumeData = {
   chesscom: "https://www.chess.com/member/Meet-11",
   duolingo: "https://www.duolingo.com/profile/Meet11_",
   summary:
-    "Computer Science undergraduate (CGPA 9.12/10) with production software engineering experience at Eightfold AI, building LLM-powered systems, data pipelines, and secure enterprise applications. Experienced in backend engineering, full-stack development, API integration, database systems, and cross-platform mobile applications. Strong algorithmic fundamentals (Codeforces Expert, LeetCode Knight, CodeChef 4-star) with independently developed software serving 2,000+ users.",
+    "Computer Science undergraduate (CGPA 9.12/10). Experienced in backend engineering, full-stack development, API integration, database systems, and cross-platform mobile applications. Strong algorithmic fundamentals (Codeforces Expert, LeetCode Knight, CodeChef 4-star) with independently developed software serving 2,000+ users.",
   education: [
     {
       institution: "Noida Institute of Engineering and Technology",
@@ -45,20 +44,6 @@ export const resumeData = {
   ],
   experience: [
     {
-      company: "Eightfold AI",
-      role: "Engineering Intern",
-      duration: "Aug 2026 – Present",
-      location: "Bengaluru, India",
-      highlights: [
-        "Designed and deployed an LLM-powered support ticket routing system recommending ownership across 42 engineering teams, reaching 93% top-3 accuracy (557/598) on held-out data versus 43% for the legacy ML classifier, and 92.5% on a second evaluation period.",
-        "Ran 60+ experiments across 47,000+ historical tickets covering classifiers, embeddings and prompt strategies; shipped it on Airflow every 15 minutes with automatic fallback, a kill switch and weekly accuracy monitoring — zero LLM errors across the first 46 tickets.",
-        "Independently built an in-house Salesforce backup-and-restore pipeline on Databricks snapshots to replace a licensed third-party tool, with dependency-aware restoration, API batching, rate-limit handling and resumable recovery from partial failures.",
-        "Built an enterprise Slack HR assistant with cited, country-aware LLM policy answers, identity-verified data access and consent-based Jira escalation, secured with AES-256-GCM envelope encryption, least-privilege PostgreSQL roles and audit logging.",
-      ],
-      techStack: ["Python", "LLMs", "Apache Airflow", "Databricks", "Salesforce APIs", "PostgreSQL"],
-      isCurrent: true,
-    },
-    {
       company: "Self-employed",
       role: "Freelance Web Developer",
       duration: "Sep 2025",
@@ -73,44 +58,28 @@ export const resumeData = {
   ],
   projects: [
     {
-      title: "Krono",
-      subtitle: "Competitive Programming Tracker",
-      techStack: ["React Native", "Expo", "TypeScript", "Zustand", "SQLite"],
-      github: "https://github.com/MeetThakur/Krono",
-      description:
-        "A cross-platform app aggregating live contest schedules and profiles from Codeforces, LeetCode, AtCoder and CodeChef, with error handling, retries and timezone-adjusted views. Designed the SQLite schemas and migrations for profiles, rivals and contest history, and shipped six versions featuring rival leaderboards, background rating sync and push reminders.",
-      color: "yellow",
-      metrics: ["4 contest platforms", "6 releases", "SQLite + migrations"],
-    },
-    {
       title: "ConvoMetrics",
       subtitle: "Chat Analytics Platform",
-      techStack: ["Python", "Pandas", "Streamlit", "Plotly", "NLTK"],
+      techStack: ["Python", "Pyodide", "Web Workers"],
       github: "https://github.com/MeetThakur/ConvoMetrics",
       description:
-        "A data processing pipeline that parses Telegram JSON and WhatsApp TXT exports into structured Pandas DataFrames to analyze messaging patterns, participant activity, response trends and emoji usage. Adds NLP-based word analysis with stopword filtering, interactive visualizations and Streamlit caching.",
-      color: "pink",
-      metrics: ["2,000+ users", "65 ★ on GitHub", "14 forks"],
+        "Explore the rhythms of a WhatsApp or Telegram chat. Python runs inside a browser worker, so messages stay on your device. Try it with the built-in fictional conversation.",
+    },
+    {
+      title: "Krono",
+      subtitle: "Competitive Programming Tracker",
+      techStack: ["Kotlin", "Jetpack Compose", "Room", "WorkManager"],
+      github: "https://github.com/MeetThakur/Krono",
+      description:
+        "A native Android companion for competitive programming. See the next contest, compare ratings with a rival and set a reminder before the round starts.",
     },
     {
       title: "Playdeck",
       subtitle: "Real-Time Multiplayer Gaming Platform",
       techStack: ["TypeScript", "Node.js", "React", "Socket.IO", "Zod"],
-      github: "https://github.com/MeetThakur/blindspot",
+      github: "https://github.com/MeetThakur/playydeck",
       description:
-        "A real-time multiplayer platform hosting three browser games, built on WebSockets, server-authoritative state machines, shared event schemas and room-based sessions. Handles reconnection recovery, server-side move validation, timers, rate limiting and privacy-filtered game state, covered by Vitest unit tests and Socket.IO integration tests for gameplay and network failures.",
-      color: "green",
-      metrics: ["3 browser games", "Server-authoritative", "Vitest + Socket.IO tests"],
-    },
-    {
-      title: "KhetSetu",
-      subtitle: "AI-Powered Agricultural Platform",
-      techStack: ["React", "TypeScript", "Node.js", "Express", "MongoDB"],
-      github: "https://github.com/MeetThakur/Khetsetu",
-      description:
-        "A full-stack agricultural advisory app with a React frontend, REST APIs, MongoDB/Mongoose data models, JWT authentication and farm management. Integrates Gemini 2.5 Flash for crop advisory, pest identification and soil analysis alongside weather and market data; frontend on Vercel, backend on Render.",
-      color: "blue",
-      metrics: ["Gemini 2.5 Flash", "JWT auth", "Vercel + Render"],
+        "Three multiplayer browser games built on Socket.IO. The server validates moves, keeps time and restores the room when a player reconnects.",
     },
   ],
   certifications: [

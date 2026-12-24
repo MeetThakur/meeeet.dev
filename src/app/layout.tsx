@@ -1,80 +1,28 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
-import { ThemeProvider } from "../components/ThemeProvider";
-import { BackToTop } from "../components/BackToTop";
-import { LoadingScreen } from "../components/LoadingScreen";
-import { Cursor } from "../components/Cursor";
+import { Anek_Latin } from "next/font/google";
 import "./globals.css";
 
-const geist = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-});
+// Anek, from the Indian foundry Ek Type. Its width axis does the work of a second typeface.
+const anek = Anek_Latin({ subsets: ["latin"], axes: ["wdth"], variable: "--font-anek", display: "swap" });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const instrument = Instrument_Serif({
-  weight: "400",
-  variable: "--font-instrument",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
+const title = "Meet Thakur, software engineer in Bengaluru";
+const description = "A portfolio you can drop a ball down: Meet Thakur's projects, contest ratings and tools, bolted to one long painted wall.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://meeeet.dev"),
-  title: "Meet Thakur | Software Developer Portfolio",
-  description:
-    "Meet Thakur — software engineer and competitive programmer building LLM-powered systems, data pipelines and full-stack products.",
-  openGraph: {
-    title: "Meet Thakur | Software Developer",
-    description: "LLM-powered systems, data pipelines and full-stack products. Projects, experience and contact.",
-    url: "https://meeeet.dev",
-    siteName: "Meet Thakur Portfolio",
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Meet Thakur | Software Developer",
-    description: "LLM-powered systems, data pipelines and full-stack products. Projects, experience and contact.",
-  },
+  title,
+  description,
+  alternates: { canonical: "/" },
+  openGraph: { title, description, url: "https://meeeet.dev", siteName: "Meet Thakur", locale: "en_US", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5f5f1" },
-    { media: "(prefers-color-scheme: dark)", color: "#131313" },
-  ],
-};
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#f5ab17" };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`${geist.variable} ${geistMono.variable} ${instrument.variable} antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="grain font-sans min-h-screen bg-bg text-fg">
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[210] focus:px-4 focus:py-2 focus:rounded-full focus:bg-fg focus:text-bg font-medium"
-          >
-            Skip to content
-          </a>
-          <LoadingScreen />
-          <Cursor />
-          {children}
-          <BackToTop />
-        </ThemeProvider>
-      </body>
+    <html lang="en" className={anek.variable} suppressHydrationWarning>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,39 +1,41 @@
 // Fallback values shown while live stats load, or if the stats API fails.
+// Last synced from /api/stats on 2026-11-25 — refresh occasionally so a failed
+// fetch doesn't show badly stale numbers.
 export const DEFAULT_STATS = {
   github: {
-    stars: 52,
-    repos: 24,
-    followers: 15,
+    stars: 104,
+    repos: 25,
+    followers: 19,
     languages: [
-      { name: "TypeScript", percentage: 40 },
-      { name: "JavaScript", percentage: 30 },
-      { name: "Python", percentage: 20 },
-      { name: "C++", percentage: 10 },
+      { name: "Python", percentage: 52 },
+      { name: "TypeScript", percentage: 33 },
+      { name: "JavaScript", percentage: 10 },
+      { name: "CSS", percentage: 5 },
     ],
   },
   leetcode: {
-    solved: 883,
-    easy: 320,
-    medium: 487,
+    solved: 885,
+    easy: 321,
+    medium: 488,
     hard: 76,
-    totalQuestions: 3800,
+    totalQuestions: 4124,
     rating: 1902,
     badge: "Knight",
   },
   codeforces: {
-    rating: 1850,
+    rating: 1809,
     maxRating: 1858,
     rank: "expert",
   },
   chess: {
-    rating: 775,
-    highestTactics: 1413,
+    rating: 820,
+    highestTactics: 1476,
     winRate: 60,
-    totalGames: 372,
+    totalGames: 222,
   },
   duolingo: {
-    streak: 316,
-    xp: 16559,
+    streak: 469,
+    xp: 27598,
     language: "Spanish",
   },
 };
