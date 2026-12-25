@@ -3,7 +3,7 @@ import { bar, box as block, enamel, mesh, Spring, steel, V } from "../kit";
 import type { Ctx, Rig } from "../types";
 
 /* Four ratings, one shelf, all the same size: a knight for LeetCode, three bars for Codeforces,
-   four stars for CodeChef and a king for chess. The ball rolls along the front and knocks the king over. */
+   four stars for CodeChef and a king for chess. The ball rolls along the front of the plank and knocks the king over. */
 
 const turned = (pts: [number, number][], s: number) => new THREE.LatheGeometry(new THREE.SplineCurve(pts.map(([x, y]) => new THREE.Vector2(x * s, y * s))).getPoints(90), 48);
 const BASE: [number, number][] = [[0.001, 0], [0.37, 0], [0.385, 0.05], [0.37, 0.1], [0.3, 0.13], [0.31, 0.18], [0.25, 0.23]];
@@ -64,19 +64,17 @@ function star(r: number) {
 
 export type Shelf = Rig & { topple: (down: boolean) => void; spin: (i: number, v: number) => void; hop: (i: number) => void; stars: number[]; bars: number[]; knightX: number; kingX: number; nod: () => void };
 
-/** `y` is the surface everything stands on; `cols` are the centres of the four text columns, left to right. */
-export function shelf(ctx: Ctx, y: number, cols: number[], colW: number, size: number, z: number): Shelf {
-  const g = new THREE.Group(), lacquer = enamel("#141a3c", 0.2), ivory = enamel("#fff4df", 0.24);
-  const stand = (x: number, w: number, hex: string, depth: number) => {
-    const m = mesh(block(w, size * 0.09, depth, 5), enamel(hex));
-    m.position.set(x, y - size * 0.045, depth / 2);
-    g.add(m);
-  };
+/** `y` is the surface everything stands on, `left` where the plank starts; `cols` are the centres of the four text columns, left to right. */
+export function shelf(ctx: Ctx, y: number, cols: number[], colW: number, size: number, z: number, left: number): Shelf {
+  const g = new THREE.Group(), ivory = enamel("#fff4df", 0.24);
   const s = size / 1.55;
 
   // The king stands at the end of the line, on the ball's own level, with room to fall
   const lean = colW * 0.16, kx = Math.min(cols[3] - lean, ctx.W / 2 - size * 1.2);
-  stand(kx + size * 0.45, size * 1.44, "#ffb9c9", z * 1.55);
+  const right = Math.min(kx + size * 1.17, ctx.W / 2 + 40), thick = Math.max(9, size * 0.085), deep = z + ctx.R * 0.95;
+  const plank = mesh(block(right - left, thick, deep, 4), enamel("#e4482a", 0.3));
+  plank.position.set((left + right) / 2, y - thick / 2, deep / 2);
+  g.add(plank);
   const K = king(s, ivory);
   const foot = new THREE.Group();
   foot.position.set(kx + 0.36 * s, y, z);
@@ -85,29 +83,29 @@ export function shelf(ctx: Ctx, y: number, cols: number[], colW: number, size: n
   g.add(foot);
   let ang = 0, vel = 0, down = false;
 
-  const N = knight(s * 1.06, lacquer);
+  const N = knight(s * 1.06, enamel("#ffb01f", 0.22));
   const nx = cols[0] - lean;
-  stand(nx, size * 0.95, "#ffb01f", z * 1.1);
-  N.position.set(nx, y, z * 0.52);
+  N.position.set(nx, y, z * 0.42);
   N.rotation.y = -0.18;
   g.add(N);
   const nod = new Spring(160, 6);
 
   const bx = cols[1] - lean, bw = size * 0.2;
-  stand(bx, size * 0.95, "#ff5a8a", z * 1.1);
-  const blocks = ([[0.52, "#ffb01f"], [0.92, "#fff4df"], [0.7, "#f0401c"]] as const).map(([k, hex], i) => {
+  const blocks = ([[0.52, "#ff7d9c"], [0.92, "#fff4df"], [0.7, "#ffb01f"]] as const).map(([k, hex], i) => {
     const m = mesh(block(bw, size * k, bw, bw * 0.16), enamel(hex, 0.3));
-    m.position.set(bx + (i - 1) * bw * 1.22, y + (size * k) / 2, z * 0.52);
+    m.position.set(bx + (i - 1) * bw * 1.22, y + (size * k) / 2, z * 0.42);
     g.add(m);
     return { m, y: m.position.y, s: new Spring(300, 9) };
   });
 
-  const r = Math.min(size * 0.2, (colW * 0.94) / 9.05), mid = cols[2] - Math.min(lean, colW / 2 - r * 4.53);
+  // the stars take the space between the bars and the king, however little a phone leaves
+  const from = bx + bw * 1.95, upto = kx - 0.46 * s, r = Math.min(size * 0.2, (colW * 0.94) / 9.05, (upto - from) / 9.05);
+  const mid = Math.max(from + r * 4.53, Math.min(cols[2] - lean, upto - r * 4.53));
   const stars = [0, 1, 2, 3].map((i) => mid + (i - 1.5) * r * 2.35);
   const spinners = stars.map((x) => {
     const o = new THREE.Group(), st = star(r);
-    st.position.z = z * 0.62;
-    o.add(st, mesh(bar(V(0, 0, 0), V(0, 0, z * 0.62), r * 0.13), steel()));
+    st.position.z = z * 0.5;
+    o.add(st, mesh(bar(V(0, 0, 0), V(0, 0, z * 0.5), r * 0.13), steel()));
     o.position.set(x, y + ctx.R * 2 + r * 1.12, 0);
     g.add(o);
     return { st, v: 0 };

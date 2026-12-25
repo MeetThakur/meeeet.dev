@@ -22,7 +22,12 @@ export function build(ctx: Ctx, run: Run) {
   const rigs: Rig[] = [];
   const add = <T extends Rig>(r: T) => (rigs.push(r), r);
   const box = (sel: string) => ctx.box(sel)!;
-  const pad = box(".hero__lede").x - X0;
+  const pad = parseFloat(getComputedStyle(document.querySelector(".hero")!).paddingLeft);
+  /** Each band ends in a lip of its own paint, hanging over the next one. */
+  const lip = (sel: string) => {
+    const el = document.querySelector<HTMLElement>(sel)!;
+    add(ledge(ctx, box(sel).y, (el.previousElementSibling as HTMLElement).dataset.paint!));
+  };
   const gutL = X0 + (mobile ? R * 1.75 : pad * 0.5 + R * 0.8), gutR = X1 - (mobile ? R * 1.75 : pad * 0.5 + R * 0.8);
 
   const track = (pts: THREE.Vector3[], radius = 70, opts?: Parameters<typeof rails>[2]) => {
@@ -49,7 +54,7 @@ export function build(ctx: Ctx, run: Run) {
   const meet = add(letters(ctx, hero)), mz = meet.valley.z;
   const chute = V(meet.valley.x - R * 0.25, hero.y + R * 4.4, mz);
   track([V(X0 - 90, chute.y + (chute.x - X0) * 0.13 + 12, mz), V(chute.x - R * 2.1, chute.y, mz)], 40, { pins: 110 });
-  run.start(V(chute.x - R * 2.3, chute.y + 1, mz)).cue(0.3);
+  run.start(V(chute.x - R * 2.3, chute.y + 1, mz));
   run.roll([run.here.clone(), chute.clone()], 150, 1);
   run.fly(meet.valley);
   run.mark(() => (meet.hit(0), sound.letter(0)));
@@ -58,7 +63,10 @@ export function build(ctx: Ctx, run: Run) {
     run.mark(() => (meet.hit(i), sound.letter(i)));
   }
   const over = V(hero.x + hero.w + R * 0.7, meet.land(3, 1).y, mz);
-  run.roll([run.here.clone(), over], 460).cue(0.24);
+  // it rolls to a stop on the edge of the T, and waits there for the page to move
+  run.roll([run.here.clone(), V(over.x - R * 1.9, over.y, mz)], 460, 0, 1);
+  run.rest = run.total;
+  run.roll([run.here.clone(), over], 300, 1);
   const off = track([V(over.x + R * 0.3, over.y - R * 1.5, mz), V(X1 + 120, over.y - R * 1.5 - (X1 + 120 - over.x) * 0.34, mz)]);
   ride(off, 620);
 
@@ -76,7 +84,7 @@ export function build(ctx: Ctx, run: Run) {
 
   // ---------- About: one long rail, then down the margin past the words ----------
   const about = box(".about"), aText = box(".about .big");
-  add(ledge(ctx, about.y, "#f5ab17"));
+  lip(".about");
   const aY = Math.max(aText.y + R * 3.4 + W * 0.045, about.y - H * 0.15);
   const aRail = track([V(X1 + 110, aY, Z), V(gutL + R * 0.4, aY - W * 0.045, Z)], 60, { pins: mobile ? 120 : 210 });
   run.fly(aRail[0]);
@@ -87,21 +95,20 @@ export function build(ctx: Ctx, run: Run) {
   // the pegs hand the ball down the margin to the start of the shelf
   const sh = box("[data-rig=shelf]"), size = Math.min(sh.h * 0.98, 180);
   const cols = [...document.querySelectorAll(".scores > li")].map((_, i, a) => sh.x + (sh.w / a.length) * (i + 0.5));
-  const top = sh.y - sh.h + 6, zz = Math.max(Z * 1.3, size * 0.4);
-  const T = add(shelf(ctx, top, cols, sh.w / cols.length, size, zz));
+  const top = sh.y - sh.h + 6, zz = Math.max(Z * 1.05, size * 0.33);
+  const T = add(shelf(ctx, top, cols, sh.w / cols.length, size, zz, gutL - R * 1.9));
   const kx = T.kingX - (size / 1.55) * 0.38 - R * 0.98;
-  const sRail = track([V(gutL, top + R + (kx - gutL) * 0.035 + 2, zz), V(kx - R * 1.1, top + R + 2, zz)], 40, { pins: mobile ? 90 : 190 });
+  const sRail = [V(gutL, top + R, zz), V(kx - R * 1.1, top + R, zz)];
   const fall = run.here.y - sRail[0].y - size - R * 3.5, pegs = 3;
   const top0 = run.here.y;
   for (let i = 1; i <= pegs; i++) {
     const side = i % 2 ? 1 : -1, p = V(gutL + side * R * 0.42, top0 - (fall * i) / pegs, Z);
-    const q = add(peg(ctx, V(p.x + side * R * 0.95, p.y - R * 1.18, Z), ["#1b3fd6", "#fff4df", "#ffb01f"][i % 3], R * 0.5));
+    const q = add(peg(ctx, V(p.x + side * R * 0.95, p.y - R * 1.18, Z), ["#e4482a", "#1b3fd6", "#ffb01f"][i % 3], R * 0.5));
     run.fly(p, i === 1 ? 0 : R * 0.6);
     run.mark(() => (q.hit(), sound.wood(i)));
     run.cue(0.5);
   }
-  const ratings = box(".ratings");
-  add(ledge(ctx, ratings.y, "#c4245a"));
+  lip(".ratings");
 
   // ---------- The shelf: everything on it answers as the ball goes by ----------
   run.fly(sRail[0], R);
@@ -117,12 +124,14 @@ export function build(ctx: Ctx, run: Run) {
   const felled = run.total;
   run.mark((d) => (T.topple(d > 0), sound.wood()));
   run.cue(0.5);
-  run.fly(V(kx - R * 0.5, top - R * 2, zz), R * 0.7);
+  // it bounces back off the king and drops in front of the plank, between the last two scores
+  const gapX = cols[3] - sh.w / cols.length / 2 - R * 1.9;
+  run.fly(V(gapX, top - R * 3, zz + R * 2.4), R * 1.4);
 
   // ---------- ConvoMetrics: back across to the first thing said ----------
   const convo = box(".job--convo"), C = add(talk(ctx, box("[data-rig=talk]"))), said = C.land(0);
-  add(ledge(ctx, convo.y, "#1f3ec9"));
-  const cx1 = Math.min(gutR, kx + R * 1.5), cEnd = V(said.x + R * 2.6, Math.min(said.y + R * 3.4, convo.y - R * 4.5 - (cx1 - said.x) * 0.05), said.z);
+  lip(".job--convo");
+  const cx1 = Math.min(gutR, gapX + R * 0.6), cEnd = V(said.x + R * 2.6, Math.min(said.y + R * 3.4, convo.y - R * 4.5 - (cx1 - said.x) * 0.05), said.z);
   ride(track([V(cx1, cEnd.y + (cx1 - cEnd.x) * 0.05 + 4, cEnd.z), cEnd], 40, { pins: mobile ? 100 : 180 }), 600);
   run.cue(0.3);
   for (let i = 0; i < C.count; i++) {
@@ -134,7 +143,7 @@ export function build(ctx: Ctx, run: Run) {
   // ---------- Krono ----------
   const krono = box(".job--krono"), wb = box("[data-rig=wheel]"), wr = Math.min(wb.w, wb.h) / 2 - R * 2.5;
   const clock = add(wheel(ctx, V(wb.x + wb.w / 2 + (mobile ? 0 : wb.w * 0.06), wb.y - wb.h / 2, 0), wr));
-  add(ledge(ctx, krono.y, "#117a4b"));
+  lip(".job--krono");
   const last = C.land(C.count - 1), kTop = clock.enter.y + R * 5.5;
   const kStart = V(Math.min(last.x + R * 3, clock.enter.x - R * 7), Math.min(krono.y - R * 3.5, kTop + (clock.enter.x - last.x) * 0.05), Z);
   const kEnd = V(clock.enter.x - R * 1.6, Math.min(kTop, kStart.y - 14), Z);
@@ -155,7 +164,7 @@ export function build(ctx: Ctx, run: Run) {
 
   // ---------- Playdeck ----------
   const play = box(".job--play"), mb = box("[data-rig=maze]"), M = add(maze(ctx, mb));
-  add(ledge(ctx, play.y, "#efe8d8"));
+  lip(".job--play");
   const mTop = M.enter.y + R * 5.5, px = Math.min(gutR, clock.exit.x + R * 1.2);
   const pStart = V(px, Math.min(play.y - R * 3.5, mTop + (px - M.enter.x) * 0.05), Z);
   const pEnd = V(M.enter.x + R * 1.6, Math.min(mTop, pStart.y - 14), Z);
@@ -178,7 +187,7 @@ export function build(ctx: Ctx, run: Run) {
 
   // ---------- Skills ----------
   const skills = box(".skills"), tr = box("[data-rig=tray]"), Q = add(tray(ctx, tr, skills.y));
-  add(ledge(ctx, skills.y, "#ff8fa9"));
+  lip(".skills");
   const now = V(0, 0), bounce = mobile ? [0.42, 0.62, 0.2] : [0.84, 0.5, 0.2]; // on a phone the pipe hangs on the right
   const pile = tr.y - tr.h * 0.42;
   run.mark(() => Q.wake(), 0.1);
@@ -195,7 +204,7 @@ export function build(ctx: Ctx, run: Run) {
 
   // ---------- The post ----------
   const cb = box(".contact"), O = add(post(ctx, box("[data-rig=post]"))), cText = box(".contact .big");
-  add(ledge(ctx, cb.y, "#a8431f"));
+  lip(".contact");
   const oY = Math.max(cText.y + R * 3.2, cb.y - H * 0.13), oEndX = O.mouth.x - O.r * 2.1;
   run.fly(V(gutL, tr.y - tr.h - R * 2, Z), tr.h * 0.5);
   run.cue(0.5);
@@ -213,7 +222,7 @@ export function build(ctx: Ctx, run: Run) {
   const m = O.mouth;
   run.custom(0.16, (u, o) => o.set(m.x, m.y - u * 4, m.z - u * O.r * 1.1), V(m.x, m.y - 4, m.z - O.r * 1.1));
   run.mark((d) => d > 0 && O.swallow());
-  run.cue(0.44, 120);
+  run.cue(0.44);
 
   const guest = Q.step!;
   Q.step = (dt, time, t) => {

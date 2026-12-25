@@ -9,7 +9,7 @@ export const G = 2500; // px / s², the wall's gravity
 const UP = V(0, 1, 0);
 
 type Leg = { t0: number; dur: number; at: (u: number, out: THREE.Vector3) => void; end: THREE.Vector3 };
-export type Cue = { t: number; y: number; f: number; hold: number };
+export type Cue = { t: number; y: number; f: number };
 type Mark = { t: number; fn: (dir: 1 | -1, speed: number) => void };
 
 export class Run {
@@ -17,6 +17,8 @@ export class Run {
   marks: Mark[] = [];
   cues: Cue[] = [];
   total = 0;
+  /** Where the ball waits, before anyone scrolls. */
+  rest = 0;
   here = V(0, 0, 0);
 
   constructor(public R: number) {}
@@ -39,9 +41,9 @@ export class Run {
     return this;
   }
 
-  /** Where the ball should sit on screen here: f = 0 is the top edge, 1 the bottom. `hold` adds scroll. */
-  cue(f = 0.5, hold = 0, y = this.here.y) {
-    this.cues.push({ t: this.total, y, f, hold });
+  /** Where the ball should sit on screen here: f = 0 is the top edge, 1 the bottom. */
+  cue(f = 0.5, y = this.here.y) {
+    this.cues.push({ t: this.total, y, f });
     return this;
   }
 

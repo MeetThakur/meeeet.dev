@@ -6,10 +6,10 @@ import type { Ctx, Rig } from "../types";
 /* Every tool as a ball in a tray. Position-based physics in the plane of the wall:
    gravity, walls, and pairwise push-apart, a few passes a frame. The cursor is one more ball. */
 const HUES: Record<string, [string, string]> = {
-  Languages: ["#1b3fd6", "#fff4df"],
-  "Backend & Databases": ["#117a4b", "#fff4df"],
-  "Frameworks & Libraries": ["#d42f63", "#fff4df"],
-  "Tools & Practices": ["#fff4df", "#141a3c"],
+  Languages: ["#ffb01f", "#141a3c"],
+  "Backend & Databases": ["#fff4df", "#141a3c"],
+  "Frameworks & Libraries": ["#d8401f", "#fff4df"],
+  "Tools & Practices": ["#141a3c", "#fff4df"],
 };
 const SKIP = new Set(["REST APIs"]);
 const SHORT: Record<string, string> = { "Apache Airflow": "Airflow", "Salesforce APIs": "Salesforce", "Scikit-learn": "scikit\nlearn", "React Native": "React\nNative", PostgreSQL: "Postgres" };

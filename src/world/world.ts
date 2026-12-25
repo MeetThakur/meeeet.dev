@@ -56,7 +56,6 @@ export class World {
   private ball!: THREE.Mesh;
   private W = 0;
   private H = 0;
-  private S: number[] = [];
   private T: number[] = [];
   private Y: number[] = [];
   private lights: Light[] = [];
@@ -73,6 +72,7 @@ export class World {
   private was = v3(0, 0, 0);
   private lastT = 0;
   private dead = false;
+  private even = false;
   auto = 0;
   private onAuto?: () => void;
 
@@ -85,13 +85,14 @@ export class World {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.BasicShadowMap;
     this.renderer.toneMapping = THREE.NeutralToneMapping;
-    for (const [l, size] of [[this.sunL, mobile ? 2048 : 4096], [this.skyL, 1024]] as const) {
+    for (const [l, size] of [[this.sunL, mobile ? 2048 : 3072], [this.skyL, 1024]] as const) {
       l.castShadow = true;
       l.shadow.mapSize.set(size, size);
       l.shadow.bias = -0.0009;
       l.shadow.normalBias = 0.6;
       this.scene.add(l, l.target);
     }
+    this.skyL.shadow.autoUpdate = false; // so soft that every other frame is plenty
     this.scene.environment = courtyard(this.renderer);
     this.scene.add(this.rigRoot, this.glow);
 
@@ -162,6 +163,7 @@ export class World {
     this.pace(wall.offsetHeight);
     document.body.style.height = `${Math.ceil(this.length + H)}px`;
     this.s = Math.min(this.s, this.length);
+    if (this.lastT !== 0 || this.s > 2) this.t = this.read(this.Y, this.T, this.s); // a rebuilt page starts where it was
     this.lastT = -1;
 
     const pad = 140;
@@ -181,69 +183,54 @@ export class World {
     if (process.env.NEXT_PUBLIC_WORLD_DEBUG) (window as unknown as { __world: World }).__world = this;
   }
 
-  /** Turns the run into scroll distances: the ball stays at each cue's height on screen, long legs get more scroll. */
+  /** Ties the run to the page: for every cue, how far down the page is when the ball gets there.
+      The page itself always moves one for one with the scroll; only the ball's timing bends. */
   private pace(docH: number) {
-    const cues = [...this.run.cues].sort((a, b) => a.t - b.t);
-    const end = docH - this.H;
-    const perSec = this.ctx.mobile ? 210 : 270;
-    this.S = [0];
-    this.T = [0];
+    const end = Math.max(1, docH - this.H), { cues, rest, total } = this.run;
+    this.T = [rest];
     this.Y = [0];
-    let first = true;
-    for (const c of cues) {
-      const y = Math.min(end, Math.max(0, -c.y - c.f * this.H));
-      const i = this.S.length - 1;
-      if (first && c.t === 0) {
-        first = false;
-        continue;
-      }
-      first = false;
-      const yy = Math.max(this.Y[i], y);
-      this.S.push(this.S[i] + Math.max(1, (yy - this.Y[i]) * 1.0, (c.t - this.T[i]) * perSec) + c.hold);
+    for (const c of [...cues].sort((a, b) => a.t - b.t)) {
+      const i = this.T.length - 1, dt = c.t - this.T[i];
+      if (dt <= 0.01) continue;
+      // long level stretches still get some page to happen in, or the ball would teleport
+      this.Y.push(Math.max(this.Y[i] + dt * 70, -c.y - c.f * this.H));
       this.T.push(c.t);
-      this.Y.push(yy);
     }
-    const i = this.S.length - 1;
-    if (this.Y[i] < end - 1) {
-      this.S.push(this.S[i] + (end - this.Y[i]));
-      this.T.push(this.run.total);
+    // whatever is left of the page after the last cue, the ball sits still for
+    const over = this.Y[this.Y.length - 1] / end;
+    if (over > 1) this.Y = this.Y.map((y) => y / over);
+    else if (over < 1) {
       this.Y.push(end);
+      this.T.push(total + 0.001);
     }
-    this.length = this.S[this.S.length - 1];
+    this.length = end;
   }
 
-  /** Monotone cubic through the cue table, so speed changes never jerk. */
-  private read(table: number[], s: number) {
-    const S = this.S, n = S.length;
+  /** Monotone cubic through a table, so speed changes never jerk. */
+  private read(X: number[], V: number[], x: number) {
+    const n = X.length;
     let i = 0;
-    while (i < n - 2 && s > S[i + 1]) i++;
-    const h = S[i + 1] - S[i], u = Math.min(1, Math.max(0, (s - S[i]) / h));
-    const d = (k: number) => (table[k + 1] - table[k]) / (S[k + 1] - S[k]);
+    while (i < n - 2 && x > X[i + 1]) i++;
+    const h = X[i + 1] - X[i], u = Math.min(1, Math.max(0, (x - X[i]) / h));
+    const d = (k: number) => (V[k + 1] - V[k]) / (X[k + 1] - X[k]);
     const m = (k: number) => {
       if (k <= 0 || k >= n - 1) return 0;
       const a = d(k - 1), b = d(k);
       return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
     };
     const m0 = i === 0 ? d(0) : m(i), m1 = i === n - 2 ? d(i) : m(i + 1), u2 = u * u, u3 = u2 * u;
-    return (2 * u3 - 3 * u2 + 1) * table[i] + (u3 - 2 * u2 + u) * h * m0 + (-2 * u3 + 3 * u2) * table[i + 1] + (u3 - u2) * h * m1;
+    return (2 * u3 - 3 * u2 + 1) * V[i] + (u3 - 2 * u2 + u) * h * m0 + (-2 * u3 + 3 * u2) * V[i + 1] + (u3 - u2) * h * m1;
   }
 
   /** Scroll position that brings a page y (from the wall's top) to the top of the screen. */
   scrollFor(y: number) {
-    const goal = Math.min(this.Y[this.Y.length - 1], Math.max(0, y));
-    let lo = 0, hi = this.length;
-    for (let k = 0; k < 40; k++) {
-      const mid = (lo + hi) / 2;
-      if (this.read(this.Y, mid) < goal) lo = mid;
-      else hi = mid;
-    }
-    return hi;
+    return Math.min(this.length, Math.max(0, y));
   }
 
   /** Lets the run play by itself, at real speed. */
   play(done: () => void) {
     if (this.s > this.length - 4) scrollTo(0, 0);
-    this.auto = 1;
+    this.auto = Math.max(this.run.rest, this.s > this.length - 4 ? 0 : this.t);
     this.onAuto = done;
   }
   stop() {
@@ -258,28 +245,37 @@ export class World {
     const dt = Math.min(0.05, (ms - this.prev) / 1000 || 0.016);
     this.prev = ms;
     if (this.auto) {
-      const next = scrollY + dt * 330;
-      scrollTo(0, next);
-      if (next >= this.length - 1) this.stop();
+      this.auto += dt;
+      scrollTo(0, this.read(this.T, this.Y, this.auto));
+      if (this.auto >= this.run.total) this.stop();
     }
     const goal = Math.min(this.length, Math.max(0, scrollY));
-    const ease = 1 - Math.exp(-dt * (this.ctx.mobile ? 16 : 9));
-    this.s += (goal - this.s) * ease;
+    this.s += (goal - this.s) * (1 - Math.exp(-dt * (this.ctx.mobile ? 24 : 15)));
     if (Math.abs(goal - this.s) < 0.05) this.s = goal;
     this.tune(dt);
-    this.t = this.read(this.T, this.s);
-    this.slide = this.read(this.Y, this.s);
+    this.slide = this.s;
+    // The ball runs after the page: at its own speed when it is close, faster the further it has fallen behind
+    const to = this.read(this.Y, this.T, this.s), gap = to - this.t;
+    const opening = this.s < 2 && this.t < this.run.rest;
+    const pace = opening ? 1 : Math.max(1, Math.abs(gap) * 3.4);
+    this.t += Math.sign(gap) * Math.min(Math.abs(gap), dt * pace);
     this.draw(dt, ms / 1000);
   };
 
-  /** Slower machine: give up resolution before giving up smoothness. */
+  /** The words are real page text and stay sharp whatever happens here; this is only the objects and their
+      shadows. About three million pixels is what a laptop can light 120 times a second. */
+  private ratio = Math.min(devicePixelRatio, 2, Math.max(1, Math.sqrt(3e6 / (innerWidth * innerHeight))));
   private slow = 0;
-  private ratio = Math.min(devicePixelRatio, 2, Math.sqrt(5.2e6 / (innerWidth * innerHeight)));
+  private beat = 0;
+  /** Slower machine: give up resolution before giving up smoothness. */
   private tune(dt: number) {
-    if (document.hidden || dt >= 0.05) return;
-    this.slow = this.slow * 0.97 + (dt > 0.021 ? 0.03 : 0);
-    if (this.slow > 0.6 && this.ratio > 0.9) {
-      this.ratio = Math.max(0.9, this.ratio * 0.8);
+    if (document.hidden || dt >= 0.05 || dt < 0.004) return;
+    // under 48 frames a second, or stumbling between two speeds, which looks worse than a steady slow one
+    const bad = dt > 0.021 || Math.abs(dt - this.beat) > 0.005;
+    this.beat = dt;
+    this.slow = this.slow * 0.97 + (bad ? 0.03 : 0);
+    if (this.slow > 0.5 && this.ratio > 0.9) {
+      this.ratio = Math.max(0.9, this.ratio * 0.82);
       this.renderer.setPixelRatio(this.ratio);
       this.renderer.setSize(this.W, this.H);
       this.slow = 0;
@@ -336,6 +332,8 @@ export class World {
       this.band = b;
       this.o.onBand(b);
     }
+    this.even = !this.even;
+    this.skyL.shadow.needsUpdate = this.even;
     this.renderer.render(this.scene, this.cam);
   }
 

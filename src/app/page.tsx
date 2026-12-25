@@ -43,7 +43,7 @@ export default async function Home() {
           <p className="hero__lede">Software engineer in Bengaluru. Welcome to my wall.</p>
         </Band>
 
-        <Band className="about" id="about" part="about" paint="#c4245a" ink="light">
+        <Band className="about" id="about" part="about" paint="#f1e8d6" ink="dark">
           <h2 className="sr">About</h2>
           <p className="big" data-rig="about">
             Meet is Hindi for friend. I&apos;m an engineering intern at Eightfold AI. The rest of the time I make apps and do competitive programming.
@@ -67,7 +67,7 @@ export default async function Home() {
           </ul>
         </Band>
 
-        <Band className="job job--convo" id="projects" part="projects" paint="#117a4b" ink="light">
+        <Band className="job job--convo" id="projects" part="projects" paint="#bf3f1d" ink="light">
           <h2 className="sr">Projects</h2>
           <div className="job__rig" data-rig="talk" aria-hidden="true" />
           <div className="job__say">
@@ -83,7 +83,7 @@ export default async function Home() {
           </div>
         </Band>
 
-        <Band className="job job--krono" part="projects" paint="#efe8d8" ink="dark">
+        <Band className="job job--krono" part="projects" paint="#f1e8d6" ink="dark">
           <div className="job__say">
             <h3>Krono</h3>
             <p>An Android app for competitive programmers. It puts every Codeforces, LeetCode, CodeChef and AtCoder round in one list, and rings before it starts.</p>
@@ -99,7 +99,7 @@ export default async function Home() {
           <div className="job__rig" data-rig="wheel" aria-hidden="true" />
         </Band>
 
-        <Band className="job job--play" part="projects" paint="#ff8fa9" ink="dark">
+        <Band className="job job--play" part="projects" paint="#f5ab17" ink="dark">
           <div className="job__say">
             <h3>Playdeck</h3>
             <p>Three multiplayer games you can join with a link, no account needed: Blindspot, Barricade and Battleship.<span className="if-run"> This board is Barricade. Race to the crown and wall your friends in.</span></p>
@@ -115,7 +115,7 @@ export default async function Home() {
           <div className="job__rig" data-rig="maze" aria-hidden="true" />
         </Band>
 
-        <Band className="skills" id="skills" part="skills" paint="#a8431f" ink="light">
+        <Band className="skills" id="skills" part="skills" paint="#1f3ec9" ink="light">
           <h2 className="big">The tools I reach for.<span className="if-run"> Give them a stir.</span></h2>
           <div className="tray" data-rig="tray" aria-hidden="true" />
           <dl className="kit">
@@ -125,7 +125,7 @@ export default async function Home() {
           </dl>
         </Band>
 
-        <Band className="contact" id="contact" part="contact" paint="#0a4035" ink="light">
+        <Band className="contact" id="contact" part="contact" paint="#101638" ink="light">
           <div className="contact__say">
             <h2 className="big">Say hi. Projects, questions, odd ideas, anything.</h2>
             <Letter email={resumeData.email} />
